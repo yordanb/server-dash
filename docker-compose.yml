@@ -1,0 +1,31 @@
+version: "2.2"
+
+services:
+  server-dashboard:
+    build: .
+    container_name: server-dashboard
+    restart: unless-stopped
+    ports:
+      - "80:8080"
+    environment:
+      PORT: "8080"
+      HOST_PROC: /host/proc
+      HOST_SYS: /host/sys
+      HOST_ROOT: /host/root
+      HOSTNAME_FILE: /host/etc/hostname
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+      - /etc/hostname:/host/etc/hostname:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "127"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
